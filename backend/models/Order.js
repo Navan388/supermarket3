@@ -55,8 +55,12 @@ const orderSchema = mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['Placed', 'Preparing', 'Packed', 'Out For Delivery', 'Delivered'],
+      enum: ['Placed', 'Preparing', 'Packed', 'Out For Delivery', 'Delivered', 'Cancelled'],
       default: 'Placed',
+    },
+    branch: {
+      type: String,
+      required: true,
     },
     timeline: [
       {

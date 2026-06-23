@@ -25,7 +25,7 @@ export default function OrderList() {
     }
   };
 
-  const renderOrder = ({ item }) => (
+  const renderOrder = ({ item }: { item: any }) => (
     <View style={styles.orderCard}>
       <View style={styles.cardHeader}>
         <Text style={styles.orderId}>Order #{item._id.slice(-6).toUpperCase()}</Text>
@@ -37,10 +37,11 @@ export default function OrderList() {
       <Text style={styles.sectionLabel}>Customer Info</Text>
       <Text style={styles.infoText}>Name: {item.customer?.fullName}</Text>
       <Text style={styles.infoText}>Phone: {item.phone}</Text>
+      <Text style={styles.infoText}>Branch: {item.branch}</Text>
       <Text style={styles.infoText}>Address: {item.deliveryAddress}</Text>
       
       <Text style={styles.sectionLabel}>Items</Text>
-      {item.orderItems.map((prod, idx) => (
+      {item.orderItems.map((prod: any, idx: number) => (
         <View key={idx} style={styles.itemRow}>
           <Text style={styles.itemName}>{prod.qty}x {prod.name}</Text>
           <Text style={styles.itemPrice}>${(prod.price * prod.qty).toFixed(2)}</Text>

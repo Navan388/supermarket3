@@ -2,6 +2,7 @@ import React, { useState, useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AuthContext } from '../../context/AuthContext';
+import { CartContext } from '../../context/CartContext';
 import { COLORS, SIZES, SHADOWS } from '../../constants/theme';
 
 const BRANCHES = ['Kochi', 'Thiruvananthapuram', 'Kozhikode'];
@@ -23,11 +24,11 @@ const CATEGORIES = [
 
 export default function CustomerDashboard() {
   const { user } = useContext(AuthContext);
+  const { selectedBranch, setSelectedBranch } = useContext(CartContext);
   const router = useRouter();
-  const [selectedBranch, setSelectedBranch] = useState(BRANCHES[0]);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const navigateToCategory = (categoryName) => {
+  const navigateToCategory = (categoryName: string) => {
     router.push(`/(customer)/category/${categoryName}`);
   };
 

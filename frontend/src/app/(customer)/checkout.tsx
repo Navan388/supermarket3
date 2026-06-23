@@ -8,7 +8,7 @@ import { COLORS, SIZES, SHADOWS } from '../../constants/theme';
 
 export default function Checkout() {
   const { user } = useContext(AuthContext);
-  const { cartItems, clearCart } = useContext(CartContext);
+  const { cartItems, clearCart, selectedBranch } = useContext(CartContext);
   const router = useRouter();
 
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -16,7 +16,7 @@ export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState('Card');
   const [loading, setLoading] = useState(false);
 
-  const itemsPrice = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const itemsPrice = cartItems.reduce((acc: number, item: any) => acc + item.price * item.qty, 0);
   const deliveryFee = itemsPrice >= 30 || itemsPrice === 0 ? 0 : 3;
   const grandTotal = itemsPrice + deliveryFee;
 
@@ -29,7 +29,7 @@ export default function Checkout() {
     setLoading(true);
     try {
       const orderData = {
-        orderItems: cartItems.map((i) => ({
+        orderItems: cartItems.map((i: any) => ({
           name: i.name,
           qty: i.qty,
           image: i.image,
@@ -44,6 +44,7 @@ export default function Checkout() {
         grandTotal,
         phone,
         customerId: user._id,
+        branch: selectedBranch,
       };
 
       const { data } = await axios.post(`${API_URL}/orders`, orderData);
@@ -53,7 +54,7 @@ export default function Checkout() {
       
       clearCart();
       router.replace({ pathname: '/(customer)/order-confirmed', params: { orderId: data._id } });
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert('Error', error.response?.data?.message || 'Failed to place order');
     } finally {
       setLoading(false);
@@ -109,6 +110,11 @@ export default function Checkout() {
 
         <View style={styles.summaryContainer}>
           <Text style={styles.summaryTitle}>Order Summary</Text>
+          
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Branch:</Text>
+            <Text style={styles.summaryValue}>{selectedBranch}</Text>
+          </View>
           
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Items ({cartItems.length}):</Text>

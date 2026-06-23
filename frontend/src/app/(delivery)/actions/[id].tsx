@@ -17,7 +17,7 @@ export default function DeliveryActions() {
   const router = useRouter();
   const { user } = useContext(AuthContext);
   
-  const [order, setOrder] = useState(null);
+  const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
 
@@ -36,7 +36,7 @@ export default function DeliveryActions() {
     }
   };
 
-  const updateOrderStatus = async (nextStatus) => {
+  const updateOrderStatus = async (nextStatus: string) => {
     setUpdating(true);
     try {
       const { data } = await axios.put(`${API_URL}/orders/${id}/status`, {
@@ -49,7 +49,7 @@ export default function DeliveryActions() {
       if (nextStatus === 'Delivered') {
         Alert.alert('Success!', `Order Delivered. You earned $${data.deliveryFee.toFixed(2)}.`);
       }
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert('Error', error.response?.data?.message || 'Failed to update status');
     } finally {
       setUpdating(false);
@@ -75,6 +75,10 @@ export default function DeliveryActions() {
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Grand Total:</Text>
             <Text style={styles.detailValue}>${order.grandTotal.toFixed(2)}</Text>
+          </View>
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Branch:</Text>
+            <Text style={styles.detailValue}>{order.branch}</Text>
           </View>
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Delivery Address:</Text>

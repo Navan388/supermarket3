@@ -11,6 +11,7 @@ export default function CustomerLayout() {
       <Stack.Screen name="order-confirmed" options={{ headerShown: false }} />
       <Stack.Screen name="order-tracking" options={{ title: 'Order Tracking' }} />
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+      <Stack.Screen name="orders" options={{ title: 'My Orders' }} />
       <Stack.Screen name="profile" options={{ title: 'My Profile' }} />
     </Stack>
   );

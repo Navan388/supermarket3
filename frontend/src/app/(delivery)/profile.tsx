@@ -13,10 +13,11 @@ export default function DeliveryProfile() {
   const [city, setCity] = useState(user?.city || '');
   const [country, setCountry] = useState(user?.country || '');
   const [password, setPassword] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
 
   const handleSave = async () => {
     try {
-      const updateData = { fullName, city, country };
+      const updateData: any = { fullName, city, country };
       if (password) updateData.password = password;
 
       await axios.put(`${API_URL}/auth/profile`, updateData, {
@@ -24,7 +25,8 @@ export default function DeliveryProfile() {
       });
       Alert.alert('Success', 'Profile updated successfully.');
       setPassword('');
-    } catch (error) {
+      setIsEditing(false);
+    } catch (error: any) {
       Alert.alert('Error', error.response?.data?.message || 'Update failed');
     }
   };
@@ -64,36 +66,71 @@ export default function DeliveryProfile() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Edit Details</Text>
+          <View style={styles.cardHeader}>
+            <Text style={styles.sectionTitle}>Profile Details</Text>
+            {!isEditing && (
+              <TouchableOpacity onPress={() => setIsEditing(true)}>
+                <Text style={styles.editBtnText}>Edit</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           
-          <Text style={styles.label}>Full Name</Text>
-          <TextInput style={styles.input} value={fullName} onChangeText={setFullName} />
-
-          <View style={styles.row}>
-            <View style={[styles.inputGroup, { flex: 1, marginRight: SIZES.small }]}>
-              <Text style={styles.label}>City/Town</Text>
-              <TextInput style={styles.input} value={city} onChangeText={setCity} />
+          {!isEditing ? (
+            <View>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Full Name</Text>
+                <Text style={styles.detailValue}>{fullName}</Text>
+              </View>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>City/Town</Text>
+                <Text style={styles.detailValue}>{city || 'Not provided'}</Text>
+              </View>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Country</Text>
+                <Text style={styles.detailValue}>{country || 'Not provided'}</Text>
+              </View>
             </View>
-            <View style={[styles.inputGroup, { flex: 1 }]}>
-              <Text style={styles.label}>Country</Text>
-              <TextInput style={styles.input} value={country} onChangeText={setCountry} />
+          ) : (
+            <View>
+              <Text style={styles.label}>Full Name</Text>
+              <TextInput style={styles.input} value={fullName} onChangeText={setFullName} />
+
+              <View style={styles.row}>
+                <View style={[styles.inputGroup, { flex: 1, marginRight: SIZES.small }]}>
+                  <Text style={styles.label}>City/Town</Text>
+                  <TextInput style={styles.input} value={city} onChangeText={setCity} />
+                </View>
+                <View style={[styles.inputGroup, { flex: 1 }]}>
+                  <Text style={styles.label}>Country</Text>
+                  <TextInput style={styles.input} value={country} onChangeText={setCountry} />
+                </View>
+              </View>
+
+              <Text style={styles.label}>New Password (Optional)</Text>
+              <TextInput 
+                style={styles.input} 
+                placeholder="Leave blank to keep current" 
+                value={password} 
+                onChangeText={setPassword} 
+                secureTextEntry 
+              />
+
+              <View style={styles.actionRow}>
+                <TouchableOpacity style={styles.cancelBtn} onPress={() => {
+                  setIsEditing(false);
+                  setFullName(user?.fullName || '');
+                  setCity(user?.city || '');
+                  setCountry(user?.country || '');
+                  setPassword('');
+                }}>
+                  <Text style={styles.btnTextPrimary}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+                  <Text style={styles.btnTextSurface}>Save Changes</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-
-          <Text style={styles.label}>New Password (Optional)</Text>
-          <TextInput 
-            style={styles.input} 
-            placeholder="Leave blank to keep current" 
-            value={password} 
-            onChangeText={setPassword} 
-            secureTextEntry 
-          />
-
-          <View style={styles.actionRow}>
-            <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
-              <Text style={styles.btnTextSurface}>Save Changes</Text>
-            </TouchableOpacity>
-          </View>
+          )}
         </View>
 
         <View style={[styles.card, { borderColor: COLORS.error, borderWidth: 1 }]}>
@@ -120,13 +157,19 @@ const styles = StyleSheet.create({
   roleBadge: { backgroundColor: COLORS.accent, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, color: COLORS.surface, fontSize: SIZES.font - 2, fontWeight: 'bold', marginBottom: 4 },
   emailText: { fontSize: SIZES.font, color: COLORS.textLight },
   card: { backgroundColor: COLORS.surface, padding: SIZES.large, borderRadius: SIZES.radius, marginBottom: SIZES.large, ...SHADOWS.light },
-  sectionTitle: { fontSize: SIZES.large, fontWeight: 'bold', color: COLORS.primary, marginBottom: SIZES.medium },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SIZES.medium },
+  sectionTitle: { fontSize: SIZES.large, fontWeight: 'bold', color: COLORS.primary },
+  editBtnText: { color: COLORS.primary, fontWeight: 'bold', fontSize: SIZES.font },
+  detailRow: { marginBottom: SIZES.medium },
+  detailLabel: { fontSize: SIZES.small, color: COLORS.textLight, marginBottom: 2 },
+  detailValue: { fontSize: SIZES.font, color: COLORS.text, fontWeight: '500' },
   label: { fontSize: SIZES.font, color: COLORS.text, fontWeight: '600', marginBottom: 6, marginTop: SIZES.small },
   input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: SIZES.radius, padding: SIZES.medium, fontSize: SIZES.font, color: COLORS.text, backgroundColor: COLORS.background },
   row: { flexDirection: 'row' },
   inputGroup: { marginBottom: SIZES.small },
   actionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: SIZES.large },
-  saveBtn: { backgroundColor: COLORS.accent, paddingHorizontal: SIZES.extraLarge, paddingVertical: SIZES.medium, borderRadius: SIZES.radius, ...SHADOWS.light },
+  cancelBtn: { backgroundColor: COLORS.background, paddingHorizontal: SIZES.large, paddingVertical: SIZES.medium, borderRadius: SIZES.radius, marginRight: SIZES.small, borderWidth: 1, borderColor: COLORS.primary },
+  saveBtn: { backgroundColor: COLORS.accent, paddingHorizontal: SIZES.large, paddingVertical: SIZES.medium, borderRadius: SIZES.radius, ...SHADOWS.light },
   btnTextSurface: { color: COLORS.surface, fontWeight: 'bold', fontSize: SIZES.font },
   logoutBtn: { backgroundColor: COLORS.background, borderWidth: 1, borderColor: COLORS.primary, padding: SIZES.medium, borderRadius: SIZES.radius, alignItems: 'center', marginBottom: SIZES.medium },
   deleteBtn: { backgroundColor: COLORS.error + '20', padding: SIZES.medium, borderRadius: SIZES.radius, alignItems: 'center' },

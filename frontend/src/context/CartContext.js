@@ -4,6 +4,7 @@ export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('Kochi');
 
   const addToCart = (product) => {
     setCartItems((prevItems) => {
@@ -40,6 +41,8 @@ export const CartProvider = ({ children }) => {
         removeFromCart,
         updateQty,
         clearCart,
+        selectedBranch,
+        setSelectedBranch,
       }}
     >
       {children}

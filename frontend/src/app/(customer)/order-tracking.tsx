@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Platform, Alert, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import axios from 'axios';
@@ -62,6 +62,21 @@ export default function OrderTracking() {
     }
   };
 
+  const handleCancelOrder = async () => {
+    Alert.alert('Cancel Order', 'Are you sure you want to cancel this order?', [
+      { text: 'No', style: 'cancel' },
+      { text: 'Yes, Cancel', style: 'destructive', onPress: async () => {
+        try {
+          const { data } = await axios.put(`${API_URL}/orders/${orderId}/cancel`);
+          setOrder(data);
+          Alert.alert('Success', 'Order cancelled successfully.');
+        } catch (error: any) {
+          Alert.alert('Error', error.response?.data?.message || 'Failed to cancel order');
+        }
+      }}
+    ]);
+  };
+
   if (loading) {
     return <ActivityIndicator size="large" color={COLORS.accent} style={{ marginTop: 50 }} />;
   }
@@ -103,6 +118,7 @@ export default function OrderTracking() {
         
         <View style={styles.card}>
           <Text style={styles.orderIdText}>Order ID: {order._id}</Text>
+          <Text style={styles.summaryText}>Branch: {order.branch}</Text>
         </View>
 
         <View style={styles.card}>
@@ -130,11 +146,24 @@ export default function OrderTracking() {
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Order Summary</Text>
+          {order.orderItems?.map((item: any, index: number) => (
+            <View key={index} style={styles.itemRow}>
+              <Text style={styles.itemName}>{item.qty}x {item.name}</Text>
+              <Text style={styles.itemPrice}>${(item.price * item.qty).toFixed(2)}</Text>
+            </View>
+          ))}
+          <View style={styles.divider} />
           <Text style={styles.summaryText}>Items Total: ${order.itemsPrice.toFixed(2)}</Text>
           <Text style={styles.summaryText}>Delivery Fee: ${order.deliveryFee.toFixed(2)}</Text>
           <View style={styles.divider} />
           <Text style={styles.grandTotalText}>Grand Total: ${order.grandTotal.toFixed(2)}</Text>
         </View>
+
+        {order.status === 'Placed' && (
+          <TouchableOpacity style={styles.cancelBtn} onPress={handleCancelOrder}>
+            <Text style={styles.cancelBtnText}>Cancel Order</Text>
+          </TouchableOpacity>
+        )}
 
       </ScrollView>
     </View>
@@ -163,5 +192,10 @@ const styles = StyleSheet.create({
   summaryText: { fontSize: SIZES.font, color: COLORS.text, marginBottom: 8 },
   divider: { height: 1, backgroundColor: COLORS.border, marginVertical: 8 },
   grandTotalText: { fontSize: SIZES.large, fontWeight: '800', color: COLORS.accentDark },
-  errorText: { textAlign: 'center', marginTop: 50, color: COLORS.error }
+  errorText: { textAlign: 'center', marginTop: 50, color: COLORS.error },
+  itemRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
+  itemName: { fontSize: SIZES.font, color: COLORS.text },
+  itemPrice: { fontSize: SIZES.font, color: COLORS.text, fontWeight: '600' },
+  cancelBtn: { backgroundColor: COLORS.error + '10', padding: SIZES.medium, borderRadius: SIZES.radius, alignItems: 'center', marginTop: SIZES.medium, borderWidth: 1, borderColor: COLORS.error },
+  cancelBtnText: { color: COLORS.error, fontWeight: 'bold', fontSize: SIZES.font }
 });

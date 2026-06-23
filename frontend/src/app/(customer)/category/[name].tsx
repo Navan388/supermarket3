@@ -1,15 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import axios from 'axios';
 import { API_URL } from '../../../context/AuthContext';
 import { COLORS, SIZES, SHADOWS } from '../../../constants/theme';
 
+interface Product {
+  _id: string;
+  name: string;
+  image: string;
+  servings: string;
+  rating: number;
+  price: number;
+}
+
 export default function CategoryProducts() {
   const { name } = useLocalSearchParams();
+  const categoryNameStr = typeof name === 'string' ? name : name?.[0] || '';
   const router = useRouter();
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchProducts();
@@ -18,7 +29,7 @@ export default function CategoryProducts() {
   const fetchProducts = async () => {
     try {
       // Decode name as it might be URI encoded
-      const categoryName = decodeURIComponent(name);
+      const categoryName = decodeURIComponent(categoryNameStr);
       const { data } = await axios.get(`${API_URL}/products/category/${categoryName}`);
       setProducts(data);
     } catch (error) {
@@ -28,7 +39,7 @@ export default function CategoryProducts() {
     }
   };
 
-  const renderProduct = ({ item }) => (
+  const renderProduct = ({ item }: { item: Product }) => (
     <TouchableOpacity 
       style={styles.productCard}
       onPress={() => router.push(`/(customer)/product/${item._id}`)}
@@ -45,17 +56,31 @@ export default function CategoryProducts() {
     </TouchableOpacity>
   );
 
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
-      <Text style={styles.headerTitle}>{decodeURIComponent(name)}</Text>
+      <Text style={styles.headerTitle}>{decodeURIComponent(categoryNameStr)}</Text>
       
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search products..."
+          placeholderTextColor={COLORS.textLight}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+      </View>
+
       {loading ? (
         <ActivityIndicator size="large" color={COLORS.accent} style={{ marginTop: 50 }} />
-      ) : products.length === 0 ? (
-        <Text style={styles.noProductsText}>No products found in this category.</Text>
+      ) : filteredProducts.length === 0 ? (
+        <Text style={styles.noProductsText}>No products found.</Text>
       ) : (
         <FlatList
-          data={products}
+          data={filteredProducts}
           keyExtractor={(item) => item._id}
           renderItem={renderProduct}
           numColumns={2}
@@ -79,6 +104,20 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     padding: SIZES.large,
     paddingTop: SIZES.extraLarge,
+  },
+  searchContainer: {
+    paddingHorizontal: SIZES.large,
+    paddingBottom: SIZES.medium,
+  },
+  searchInput: {
+    backgroundColor: COLORS.surface,
+    borderRadius: SIZES.radius,
+    paddingHorizontal: SIZES.medium,
+    paddingVertical: 12,
+    fontSize: SIZES.font,
+    color: COLORS.text,
+    borderWidth: 1,
+    borderColor: '#e2e8f0', // using a light border color or use COLORS.border if it exists
   },
   listContainer: {
     paddingHorizontal: SIZES.large,

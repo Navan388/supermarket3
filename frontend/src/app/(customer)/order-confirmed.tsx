@@ -8,7 +8,7 @@ import { COLORS, SIZES, SHADOWS } from '../../constants/theme';
 export default function OrderConfirmed() {
   const { orderId } = useLocalSearchParams();
   const router = useRouter();
-  const [order, setOrder] = useState(null);
+  const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -61,6 +61,10 @@ export default function OrderConfirmed() {
             <Text style={styles.detailValue}>{order._id}</Text>
           </View>
           <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Branch:</Text>
+            <Text style={styles.detailValue}>{order.branch}</Text>
+          </View>
+          <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Status:</Text>
             <Text style={[styles.detailValue, { color: COLORS.accentDark }]}>{order.status}</Text>
           </View>
@@ -82,7 +86,7 @@ export default function OrderConfirmed() {
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Items Ordered</Text>
-          {order.orderItems.map((item, index) => (
+          {order.orderItems.map((item: any, index: number) => (
             <View key={index} style={styles.itemRow}>
               <Text style={styles.itemName}>{item.qty}x {item.name}</Text>
               <Text style={styles.itemPrice}>${(item.price * item.qty).toFixed(2)}</Text>

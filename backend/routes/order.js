@@ -18,6 +18,7 @@ router.post('/', async (req, res) => {
       grandTotal,
       phone,
       customerId,
+      branch,
     } = req.body;
 
     if (orderItems && orderItems.length === 0) {
@@ -33,6 +34,7 @@ router.post('/', async (req, res) => {
       deliveryFee,
       grandTotal,
       phone,
+      branch,
       timeline: [{ status: 'Placed' }],
     });
 
@@ -171,6 +173,50 @@ router.put('/:id/status', async (req, res) => {
       }
 
       if (req.io) {
+        req.io.to(updatedOrder._id.toString()).emit('order_status_update', updatedOrder);
+      }
+
+      res.json(updatedOrder);
+    } else {
+      res.status(404).json({ message: 'Order not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Cancel order
+router.put('/:id/cancel', async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+
+    if (order) {
+      if (order.status !== 'Placed') {
+        return res.status(400).json({ message: 'Order cannot be cancelled at this stage' });
+      }
+
+      order.status = 'Cancelled';
+      order.timeline.push({ status: 'Cancelled' });
+      const updatedOrder = await order.save();
+
+      // Restore stock for each product
+      for (const item of order.orderItems) {
+        const product = await Product.findById(item.product);
+        if (product) {
+          product.countInStock += item.qty;
+          await product.save();
+        }
+      }
+
+      // Create Customer Notification
+      const customerNotification = new Notification({
+        user: order.customer,
+        message: `Your order ${order._id.toString().slice(-6).toUpperCase()} has been successfully cancelled.`,
+      });
+      await customerNotification.save();
+
+      if (req.io) {
+        req.io.emit(`notification_${order.customer}`, customerNotification);
         req.io.to(updatedOrder._id.toString()).emit('order_status_update', updatedOrder);
       }
 
